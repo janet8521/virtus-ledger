@@ -1,0 +1,21 @@
+{
+  "name": "webhook-nodejs",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "janet",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.106.2",
+    "axios": "^1.16.1",
+    "body-parser": "^2.2.2",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  },
+  "keywords": []
+}
