@@ -1,0 +1,26 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Committing this file pins the service config so the "Root Directory"
+# setting can't drift and cause the src/src/index.js path error again.
+services:
+  - type: web
+    name: virtus-ledger
+    runtime: node
+    plan: free
+    # rootDir is the repo root (blank). package.json's "node src/index.js"
+    # then resolves to <repo>/src/index.js — do NOT set this to "src".
+    rootDir: .
+    buildCommand: npm ci
+    startCommand: npm start
+    # No healthCheckPath: GET /webhook returns 403 without a valid verify
+    # token, and there is no "/" route — a health check would fail the deploy.
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: PHONE_NUMBER_ID
+        sync: false
+      - key: VERIFY_TOKEN
+        sync: false
