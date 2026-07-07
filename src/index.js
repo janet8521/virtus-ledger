@@ -6,6 +6,11 @@ require("dotenv").config();
 const app = express();
 app.use(bodyParser.json());
 
+// ROOT ROUTE (health check / prevents "Cannot GET /")
+app.get("/", (req, res) => {
+  res.send("Virtus Ledger WhatsApp bot is running ✅");
+});
+
 // VERIFY WEBHOOK
 app.get("/webhook", (req, res) => {
   const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
@@ -36,6 +41,12 @@ app.post("/webhook", async (req, res) => {
 
     const from = message.from;
     const text = message.text?.body;
+
+    // Guard against non-text messages (images, buttons, location, etc.)
+    if (!text) {
+      console.log("Received non-text message, skipping reply");
+      return res.sendStatus(200);
+    }
 
     console.log("From:", from);
     console.log("Text:", text);
