@@ -48,8 +48,9 @@ app.post("/webhook", async (req, res) => {
       return res.sendStatus(200);
     }
 
-    console.log("From:", from);
-    console.log("Text:", text);
+    console.log("PHONE_NUMBER_ID:", process.env.PHONE_NUMBER_ID);
+console.log("TOKEN EXISTS:", !!process.env.WHATSAPP_TOKEN);
+console.log("Replying to:", from);
 
     await axios.post(
       `https://graph.facebook.com/v25.0/${process.env.PHONE_NUMBER_ID}/messages`,
