@@ -6,12 +6,12 @@ require("dotenv").config();
 const app = express();
 app.use(bodyParser.json());
 
-// ROOT ROUTE (health check / prevents "Cannot GET /")
+// Health check
 app.get("/", (req, res) => {
-  res.send("Virtus Ledger WhatsApp bot is running ✅");
+  res.send("Virtus Ledger WhatsApp Bot is running ✅");
 });
 
-// VERIFY WEBHOOK
+// Webhook verification
 app.get("/webhook", (req, res) => {
   const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 
@@ -20,46 +20,51 @@ app.get("/webhook", (req, res) => {
   const challenge = req.query["hub.challenge"];
 
   if (mode === "subscribe" && token === VERIFY_TOKEN) {
-    console.log("Webhook verified");
+    console.log("✅ Webhook verified");
     return res.status(200).send(challenge);
   }
 
-  res.sendStatus(403);
+  console.log("❌ Verification failed");
+  return res.sendStatus(403);
 });
 
-// RECEIVE MESSAGES
+// Receive WhatsApp messages
 app.post("/webhook", async (req, res) => {
-  console.log("Incoming:", JSON.stringify(req.body, null, 2));
+  console.log("==================================");
+  console.log("📩 Incoming Webhook");
+  console.log(JSON.stringify(req.body, null, 2));
 
   try {
     const message =
       req.body.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
 
     if (!message) {
+      console.log("No message found.");
       return res.sendStatus(200);
     }
 
     const from = message.from;
-    const text = message.text?.body;
+    const text = message.text?.body || "";
 
-    // Guard against non-text messages (images, buttons, location, etc.)
-    if (!text) {
-      console.log("Received non-text message, skipping reply");
-      return res.sendStatus(200);
-    }
+    console.log("Sender:", from);
+    console.log("Message:", text);
 
     console.log("PHONE_NUMBER_ID:", process.env.PHONE_NUMBER_ID);
-console.log("TOKEN EXISTS:", !!process.env.WHATSAPP_TOKEN);
-console.log("Replying to:", from);
+    console.log(
+      "WHATSAPP_TOKEN Loaded:",
+      process.env.WHATSAPP_TOKEN ? "YES" : "NO"
+    );
 
-    await axios.post(
+    const response = await axios.post(
       `https://graph.facebook.com/v25.0/${process.env.PHONE_NUMBER_ID}/messages`,
       {
         messaging_product: "whatsapp",
+        recipient_type: "individual",
         to: from,
         type: "text",
         text: {
-          body: `Hello 👋 I received your message: "${text}"`
+          preview_url: false,
+          body: `Hello 👋 I received your message:\n\n"${text}"`
         }
       },
       {
@@ -70,15 +75,26 @@ console.log("Replying to:", from);
       }
     );
 
-    console.log("Reply sent");
-    res.sendStatus(200);
+    console.log("✅ Reply sent successfully");
+    console.log(response.data);
+
+    return res.sendStatus(200);
+
   } catch (err) {
-    console.log("Error:", err.response?.data || err.message);
-    res.sendStatus(500);
+    console.log("❌ WhatsApp API Error");
+
+    if (err.response) {
+      console.log(JSON.stringify(err.response.data, null, 2));
+    } else {
+      console.log(err.message);
+    }
+
+    return res.sendStatus(200);
   }
 });
 
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
